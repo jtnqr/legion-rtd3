@@ -1,13 +1,15 @@
 # legion-rtd3
 
-Comprehensive Linux Hybrid Graphics Runtime D3cold (RTD3) power management and system optimization for AMD APU + NVIDIA dGPU laptops (tested on Lenovo Legion 5 15ACH6H, AMD Ryzen 5000 / 6000 / 7000 APUs, NVIDIA RTX 30-series / 40-series under Fedora / GNOME Wayland).
+Linux hybrid-graphics Runtime D3cold (RTD3) tools, observed on a Lenovo Legion 5 15ACH6H with Ryzen 7 5800H and RTX 3060 Laptop GPU under Fedora. AMD and Intel selection paths are included; this is not validation of every supported laptop or GPU generation.
+
+See [Troubleshooting](docs/troubleshooting.md) for diagnosis, limitations, rollback, and machine-specific findings.
 
 ---
 
 ## Problems Solved
 
 1. **dGPU Battery Drain in Hybrid Mode (`D0` lock)**:
-   * Desktop applications (Telegram, Electron apps, Brave/Chrome, Steam CEF) probe Vulkan ICDs and EGL vendors at startup, opening `/dev/dri/renderD129` or `/dev/nvidiactl` and locking the dGPU awake in `D0` (~20W–25W continuous battery drain).
+   * Desktop applications (Telegram, Electron apps, Brave/Chrome, Steam CEF) enumerate Vulkan ICDs at startup, potentially opening `/dev/dri/renderD129` or `/dev/nvidiactl` and locking the dGPU awake in `D0` (~20W–25W continuous battery drain).
    * **Fix**: Pins default session Vulkan to AMD Radeon ICD via dynamic environment generation, allowing background apps to run purely on the APU while the dGPU sleeps in `D3cold` (0W).
 
 2. **Monitoring Tools Waking the dGPU (`nvtop`, `btop`)**:
@@ -23,7 +25,7 @@ Comprehensive Linux Hybrid Graphics Runtime D3cold (RTD3) power management and s
    * **Fix**: Deploys automated udev rules (`82-dock-dgpu-wake.rules` and `81-nvidia-hotplug-pm.rules`) to wake the dGPU upon USB-C dock connection for immediate DP link training, and re-arm PCIe `power/control = auto` upon display or dock disconnect.
 
 5. **Universal Multi-Mode Compatibility**:
-   * Dynamically inspects the PCI bus at session login. Works out of the box across **Hybrid**, **Dedicated** (BIOS MUX switch or EnvyControl), and **Integrated** modes without manual edits to `/etc/environment`.
+   * Dynamically inspects the PCI bus at session login. Includes selection logic for **Hybrid**, **Dedicated** (BIOS MUX switch or EnvyControl), and **Integrated** modes without manual edits to `/etc/environment`.
 
 ---
 
@@ -120,7 +122,7 @@ cd legion-rtd3
 sudo make uninstall
 ```
 
-Restores default system configurations with zero leftover files.
+Removes files installed by the Makefile. It does not restore overwritten pre-existing files, remove user launcher overrides created by `fix-launchers`, or revert independently applied kernel arguments, EDID files, and extension patches. Back up existing files before installation.
 
 ---
 
