@@ -23,7 +23,7 @@
 -                            return [lmConnector, targetMode[0], {}];
 +                            return [lmConnector, targetMode[0], {
 +                                'color-mode': new GLib.Variant('u', 2),
-+                                'rgb-range': new GLib.Variant('u', 1)
++                                'rgb-range': new GLib.Variant('u', 2)
 +                            }];
                          const existing = currentModeByConnector.get(lmConnector);
                          return [lmConnector, existing ? existing[0] : '', {}];
